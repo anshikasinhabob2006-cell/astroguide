@@ -1,61 +1,78 @@
 # 🌌 AstroGuide
 ### Satellite-Based Light Pollution Analysis for Astronomical Observation
 
-AstroGuide is a web-based project that uses satellite-derived nighttime radiance data from **VIIRS (Visible Infrared Imaging Radiometer Suite)** to analyze light pollution around a user-selected geographical location.
+AstroGuide is a web-based application that analyzes satellite-observed nighttime radiance using **VIIRS (Visible Infrared Imaging Radiometer Suite)** data.
 
-The project aims to help users explore nighttime artificial-light conditions and assess the potential suitability of locations for astronomical observation.
+By allowing users to enter geographical coordinates, AstroGuide estimates local nighttime artificial-light levels using satellite measurements and presents the results through numerical analysis and heatmap visualization.
 
-## ✨ Key Features
+The project explores how satellite data processing and web technologies can support astronomical location assessment.
+
+## ✨ Features
 
 - **Coordinate-based analysis:** Enter latitude and longitude to analyze a selected location.
-- **VIIRS satellite data integration:** Processes nighttime radiance data stored in HDF5 format.
-- **Neighbourhood analysis:** Examines an 11 × 11 pixel area around the nearest satellite pixel.
-- **Radiance calculation:** Filters invalid or fill values and calculates mean radiance.
-- **Light-pollution classification:** Categorizes locations using predefined experimental thresholds.
-- **Heatmap visualization:** Displays the spatial distribution of nighttime radiance.
-- **Interactive web interface:** Presents analysis results in an accessible format.
+- **VIIRS satellite integration:** Processes nighttime radiance data stored in HDF5 format.
+- **11 × 11 neighbourhood analysis:** Examines up to 121 satellite pixels around the nearest corresponding pixel.
+- **Invalid data filtering:** Excludes missing, non-finite and negative measurements.
+- **Radiance calculation:** Computes mean radiance from valid neighbourhood measurements.
+- **Light-level classification:** Categorizes results using predefined experimental thresholds.
+- **Interactive heatmap:** Visualizes the spatial distribution of satellite radiance.
+- **FastAPI backend:** Provides API endpoints for health checks and location analysis.
 
-## ⚙️ How AstroGuide Works
+## ⚙️ How It Works
 
 1. The user enters latitude and longitude.
-2. The backend identifies the nearest corresponding satellite pixel.
-3. An 11 × 11 pixel neighbourhood is selected.
-4. Invalid or fill values are filtered out.
-5. The mean nighttime radiance is calculated.
-6. The result is classified using predefined thresholds.
-7. The application displays the classification, numerical results and heatmap.
+2. AstroGuide checks whether the coordinates fall within the available dataset coverage.
+3. The nearest satellite pixel is identified using the latitude and longitude coordinate arrays.
+4. An 11 × 11 pixel neighbourhood is selected around that pixel, with smaller windows possible near dataset boundaries.
+5. Invalid measurements are filtered out.
+6. Mean nighttime radiance is calculated from valid pixels.
+7. The result is classified using predefined thresholds.
+8. The backend returns the analysis as JSON, including the radiance grid and selected grid-centre position.
+9. The frontend presents the results and heatmap.
 
-## 📊 Classification Method
+## 📊 Light-Level Classification
 
-AstroGuide currently uses the following experimental thresholds:
+AstroGuide currently uses predefined experimental thresholds:
 
-| Mean radiance | Classification |
+| Mean Radiance (nW/cm²/sr) | Category |
 |---|---|
-| Below 1 | Lower |
-| 1–5 | Moderate |
-| Above 5 | Higher |
+| Below 1 | Lower Light |
+| 1 to below 5 | Moderate Light |
+| 5 or above | Higher Light |
 
-*Note: These thresholds are used for this prototype and are not universal astronomical sky-quality standards.*
+*These thresholds are prototype-specific and should not be interpreted as universal astronomical sky-quality standards.*
 
 ## 🛠️ Technology Stack
 
-| Component | Technologies |
+| Component | Technology |
 |---|---|
 | Programming Language | Python |
-| Backend | FastAPI |
+| Backend Framework | FastAPI |
 | Frontend | HTML, CSS, JavaScript |
-| Data Processing | NumPy, h5py |
-| Data Storage Format | HDF5 |
-| Satellite Data | VIIRS nighttime radiance |
+| Numerical Processing | NumPy |
+| HDF5 Processing | h5py |
+| Data Format | HDF5 |
+| Satellite Dataset | VIIRS nighttime radiance |
 
 ## 🛰️ Dataset
 
-AstroGuide uses VIIRS satellite nighttime radiance data.
+AstroGuide uses the VIIRS nighttime radiance dataset:
 
-Due to its large size, the dataset is hosted separately on Hugging Face.
+**Dataset:** `VNP46A4.A2023001.h25v07.002.2025162080718.h5`
+
+The dataset is hosted separately on Hugging Face because of its large file size.
 
 **Hugging Face Dataset:**  
 https://huggingface.co/datasets/astroguide-lab/astroguide-data
+
+### Geographic Coverage
+
+The current satellite tile covers approximately:
+
+- Latitude: 10.0042° N to 20.0° N
+- Longitude: 70.0° E to 79.9958° E
+
+The application currently supports analysis only within this geographical coverage.
 
 ## 📁 Project Structure
 
@@ -66,22 +83,28 @@ AstroGuide/
 │   └── main.py
 │
 ├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+│
+├── data/
+│   └── VNP46A4.A2023001.h25v07.002.2025162080718.h5
 │
 ├── code/
-│
 ├── outputs/
-│
 ├── requirements.txt
-│
 └── README.md
 ```
 
-## 🚀 Getting Started
+*The frontend filenames and optional folders above illustrate the intended structure; adjust them to match the actual repository.*
+
+## 🚀 Installation and Setup
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/anshikasinhabob2006-cell/astroguide.git
+
 cd astroguide
 ```
 
@@ -91,42 +114,77 @@ cd astroguide
 pip install -r requirements.txt
 ```
 
-### 3. Configure the dataset
+### 3. Download the satellite dataset
 
-Download or obtain the VIIRS HDF5 dataset from the Hugging Face dataset repository.
+Download the HDF5 dataset from:
 
-Place the dataset at the location expected by the backend configuration.
+https://huggingface.co/datasets/astroguide-lab/astroguide-data
 
-### 4. Start the FastAPI backend
+Place the downloaded file inside the root-level `data/` directory.
 
-```bash
-cd backend
-uvicorn main:app --reload
+The expected filename is:
+
+```text
+VNP46A4.A2023001.h25v07.002.2025162080718.h5
 ```
 
-*This command assumes the FastAPI application instance is named `app` in `main.py`.*
+### 4. Run the application
 
-### 5. Access the application API
+From the repository root:
 
-- Local API: http://127.0.0.1:8000
+```bash
+uvicorn backend.main:app --reload
+```
+
+### 5. Open AstroGuide
+
+- Web application: http://127.0.0.1:8000/
+- API health check: http://127.0.0.1:8000/api/health
 - Interactive API documentation: http://127.0.0.1:8000/docs
+
+## 🔌 API Endpoints
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | GET | Serves the AstroGuide frontend |
+| `/api/health` | GET | Checks backend availability |
+| `/api/analyze` | GET | Analyzes a geographical location |
+| `/docs` | GET | Opens interactive Swagger documentation |
+
+### Example API Request
+
+```text
+/api/analyze?latitude=15&longitude=75
+```
+
+The response includes:
+
+- Input coordinates
+- Average radiance
+- Light-level category
+- Number of valid pixels
+- Radiance grid
+- Grid-centre coordinates
+- Data interpretation note
 
 ## ⚠️ Limitations
 
-- Current satellite dataset coverage is geographically limited.
-- Satellite radiance indicates nighttime artificial lighting; it does not directly measure actual astronomical sky brightness or star visibility.
-- Invalid and missing satellite pixels can affect the analysis.
-- Classification currently relies on predefined thresholds rather than a trained machine-learning model.
+- The current dataset provides limited geographical coverage.
+- Satellite radiance is an indicator of nighttime artificial lighting, not a direct measurement of actual sky brightness or star visibility.
+- Missing or invalid satellite measurements can affect the analysis.
+- The current classification uses predefined thresholds rather than a trained machine-learning model.
+- The backend loads the satellite arrays into memory for analysis, which may affect performance with larger datasets or multiple concurrent requests.
 
 ## 🔭 Future Scope
 
-- Expand geographical coverage using additional satellite datasets.
-- Integrate historical nighttime radiance observations.
-- Incorporate additional environmental factors.
-- Validate satellite-based results using ground-based sky-quality measurements.
+- Expand geographical coverage using additional VIIRS datasets.
+- Integrate historical satellite observations for temporal comparisons.
+- Incorporate additional environmental factors affecting astronomical observations.
+- Validate satellite-based estimates using ground-based sky-quality measurements.
 - Explore AI-assisted analysis and advanced geospatial visualization.
+- Improve data-loading efficiency and backend scalability.
 
-## 👩‍💻 Project Details
+## 👩‍💻 Project Information
 
 **Project Name:** AstroGuide  
 **Project Type:** Individual Academic Project  
@@ -140,4 +198,4 @@ https://huggingface.co/datasets/astroguide-lab/astroguide-data
 
 ---
 
-*Built with curiosity about astronomy and an interest in applying computer science to real-world space-related problems. 🌌*
+*Built with curiosity about astronomy and an interest in applying computer science to space-related problems. 🌌*
