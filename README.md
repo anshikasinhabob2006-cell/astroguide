@@ -56,15 +56,34 @@ AstroGuide currently uses predefined experimental thresholds:
 
 ## 🛰️ Dataset
 
-AstroGuide uses the VIIRS nighttime radiance dataset:
+AstroGuide uses VIIRS nighttime radiance data stored in HDF5 format.
 
-**Dataset:** `VNP46A4.A2023001.h25v07.002.2025162080718.h5`
+Since the dataset is large, it is hosted separately on Hugging Face rather than being included in this GitHub repository.
 
-The dataset is hosted separately on Hugging Face because of its large file size.
-
-**Hugging Face Dataset:**  
+**Download the dataset:**  
 https://huggingface.co/datasets/astroguide-lab/astroguide-data
 
+### Dataset Setup
+
+1. Download the HDF5 dataset from the Hugging Face repository.
+2. Create a folder named `data` in the root directory of the cloned AstroGuide repository.
+3. Place the downloaded file inside the `data` folder.
+4. Ensure the filename matches the expected filename:
+
+`VNP46A4.A2023001.h25v07.002.2025162080718.h5`
+
+The expected directory structure is:
+
+```text
+AstroGuide/
+├── backend/
+│   └── main.py
+├── frontend/
+├── data/
+│   └── VNP46A4.A2023001.h25v07.002.2025162080718.h5
+├── requirements.txt
+└── README.md
+```
 ### Geographic Coverage
 
 The current satellite tile covers approximately:
